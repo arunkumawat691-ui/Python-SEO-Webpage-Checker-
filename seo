@@ -1,0 +1,91 @@
+import requests
+from bs4 import BeautifulSoup
+
+mode = input(
+    "1. Website URL\n"
+    "2. Local HTML file path\n"
+    "Enter your choice: "
+)
+
+
+
+if mode == "1":
+    url = input("Enter website URL: ")
+
+    headers = {
+        "User-Agent": "Mozilla/5.0"
+    }
+
+    try:
+        r = requests.get(url, headers=headers, timeout=15)
+        html = r.text
+
+        print("Website Status:", r.status_code)
+
+    except requests.RequestException as e:
+        print("Website request failed:", e)
+        raise SystemExit
+
+elif mode == "2":
+    path = input("Enter HTML file path: ")
+
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            html = file.read()
+
+        print("File successfully loaded!")
+
+    except (FileNotFoundError, PermissionError, OSError) as e:
+        print("File access error:", e)
+        raise SystemExit
+
+else:
+    print("Invalid choice")
+    raise SystemExit
+
+
+
+# Only ONE BeautifulSoup object
+soup = BeautifulSoup(html, "html.parser")
+
+# Find Title
+
+title = soup.find("title")
+
+if title:
+    title_text = title.get_text(strip=True)
+
+    if title_text:
+        print("Website Title:", title_text)
+        print("length of title is:",len(title_text))
+    else:
+        print("Title is Empty")
+        print("length of title is:",len(title_text))
+else:
+    print("Title Not Found")
+    
+
+# descripiton extraction
+description = soup.find("meta", attrs={"name": "description"})
+if description:
+    content = description.get("content", "").strip()
+
+    if content:
+        print("Meta description:", content)
+    else:
+        print("Meta description is Empty")
+else:
+    print("Meta Description Not Found")
+# All H1 headings
+h1 = soup.find_all("h1")
+
+if h1:
+    print("First H1:", h1[0].get_text(strip=True))
+
+    for heading in h1:
+        print("H1 Heading:", heading.get_text(strip=True))
+
+    print("Total H1 tags:", len(h1))
+
+else:
+    print("No H1 tags found")
